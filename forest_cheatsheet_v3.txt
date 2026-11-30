@@ -1,0 +1,53 @@
+>>> Set-ExecutionPolicy
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
+
+
+>>>先Enable IPv6, 以連OpenVPN: 
+  Enable-NetAdapterBinding -Name "Ethernet0" -ComponentID ms_tcpip6; Enable-NetAdapterBinding -Name "OpenVPN TAP-Windows6" -ComponentID ms_tcpip6
+>>> Host的Path:
+  C:\Windows\System32\drivers\etc
+>>> 最後加幾行:
+  10.129.95.210    htb.local
+  10.129.95.210    forest.htb.local
+  10.129.95.210    dc.htb.local
+  10.129.95.210    forest.htb
+>>> Powershell
+  ipconfig /flushdns
+
+
+原生Win10 Powershell: 
+  >>> Set DNS: 
+    Set-DnsClientServerAddress -InterfaceAlias "Ethernet0" -ServerAddresses "10.129.95.210", "8.8.8.8"
+    Set-DnsClientServerAddress -InterfaceAlias "OpenVPN TAP-Windows6" -ServerAddresses "10.129.95.210", "8.8.8.8"
+  >>> 停用IPv6: 
+    Disable-NetAdapterBinding -Name "Ethernet0" -ComponentID ms_tcpip6
+    Disable-NetAdapterBinding -Name "OpenVPN TAP-Windows6" -ComponentID ms_tcpip6
+  >>>獲取Forest Domain Shell:
+    runas /netonly /user:htb.local\svc-alfresco powershell
+  >>> 低權限Forest account:
+    Username: svc-alfresco
+    Password: s3rvice
+    Domain: htb.local
+
+>>>弄一個通往victim的session: 
+  # 攻击机 Win2022 PowerShell
+  $target = "forest.htb.local"
+  
+  # 非域环境需要加 TrustedHosts
+  Set-Item WSMan:\localhost\Client\TrustedHosts -Value $target -Concatenate -Force
+  
+  $pass = ConvertTo-SecureString 's3rvice' -AsPlainText -Force
+  $cred = New-Object System.Management.Automation.PSCredential('htb\svc-alfresco',$pass)
+  
+  $sess = New-PSSession -ComputerName $target -Credential $cred
+  
+  Invoke-Command -Session $sess -ScriptBlock {
+    hostname
+    whoami
+    ipconfig /all | Select-String 'IPv4|DNS'
+  }
+  
+  一句過： 
+  $target = "forest.htb.local";Set-Item WSMan:\localhost\Client\TrustedHosts -Value $target -Concatenate -Force; $pass = ConvertTo-SecureString 's3rvice' -AsPlainText -Force; $cred = New-Object System.Management.Automation.PSCredential('htb\svc-alfresco',$pass); $sess = New-PSSession -ComputerName $target -Credential $cred;
+
+
